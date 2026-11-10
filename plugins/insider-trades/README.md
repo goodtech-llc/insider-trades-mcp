@@ -25,8 +25,8 @@ In Claude Code:
 Nothing to configure. The first time Claude uses a tool, it asks you to sign in
 to Insider Trades (the same account as the website and app; creating one takes a
 minute). A free plan is set up for you automatically: 1,000 requests a month
-and the last 12 months of filings. Pro raises that to 100,000 requests and ten
-years of history; Claude tells you when you are getting close to the limit, with a link.
+and the last 12 months of filings. Pro raises that to 100,000 requests and the
+full history (data since 2025); Claude tells you when you are getting close to the limit, with a link.
 
 In Claude Code, if the sign-in window does not open by itself, run `/mcp`,
 choose the Insider Trades server and pick **Authenticate**.
@@ -48,7 +48,7 @@ toward your plan. Nothing runs locally.
 ## Notes
 
 This is filing data, not investment advice. The free plan reaches back one year;
-Pro reaches back ten years.
+Pro reaches the start of the data in 2025.
 
 Support: support@insidertrades.us · [Documentation](https://www.insidertrades.us/docs) ·
 License: Apache-2.0

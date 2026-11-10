@@ -47,9 +47,12 @@ those, and say the dollar value looks wrong; do not include them in totals.
 
 ## What the data does and does not cover
 
-- **History depends on the plan.** Free keys reach back one year, paid keys ten.
-  Ask for a date range beyond it and the tools say so plainly, naming the
-  earliest date allowed — that is a plan limit, not an absence of trades.
+- **History depends on the plan.** Free keys reach back one year, paid keys to
+  the start of the data in 2025. Ask for a date range beyond the plan and the
+  tools say so plainly, naming the earliest date allowed — that is a plan limit,
+  not an absence of trades.
+- **The data starts in 2025.** No trades found before then means they are not
+  here, not that there were none. Say the data starts in 2025.
 - **Dates:** `filed` is when the filing reached the SEC, `traded` is when the
   trade happened. They differ, often by days. Filters exist for both
   (`filingDateInEst*` and `periodOfReport*`); say which one an answer is about.
