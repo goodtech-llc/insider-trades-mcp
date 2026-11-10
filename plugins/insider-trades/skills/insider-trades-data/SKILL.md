@@ -27,11 +27,12 @@ match, and any total computed from that page is wrong. Page with the cursor and
 the same filters, or use the analytics tool instead. Never say "there were 25
 buys" when 25 is the page size.
 
-**2. Combining several transaction types with a company and a filing-date
-range.** `transactionTypes` accepts a comma-separated list, and it works on its
-own — but a list *plus* an issuer or insider *plus* a `filingDateInEst` range
-fails upstream and comes back with no rows, which reads like "no such trades".
-One type per call is always safe. (A `periodOfReport` range is unaffected.)
+**2. Reading an empty page as "none".** An insider's filings over a
+`filingDateInEst` range are found by walking the range a stretch at a time, so a
+page can come back with `count: 0` and `hasMore: true`. That means "nothing in
+the part searched so far", not "no such trades": keep paging with the cursor
+before saying there are none. (Several transaction types at once, with a
+company or insider and a date range, are fine.)
 
 **3. Using the type filter on older data.** It misses filings from before about
 mid-2025, because older records lack the classification it reads. For history,
