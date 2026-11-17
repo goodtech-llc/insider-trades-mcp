@@ -27,12 +27,13 @@ match, and any total computed from that page is wrong. Page with the cursor and
 the same filters, or use the analytics tool instead. Never say "there were 25
 buys" when 25 is the page size.
 
-**2. Reading an empty page as "none".** An insider's filings over a
-`filingDateInEst` range are found by walking the range a stretch at a time, so a
-page can come back with `count: 0` and `hasMore: true`. That means "nothing in
-the part searched so far", not "no such trades": keep paging with the cursor
-before saying there are none. (Several transaction types at once, with a
-company or insider and a date range, are fine.)
+**2. Reading an empty page as "none".** A filtered search walks the data a
+stretch at a time (an insider over a `filingDateInEst` range, or a trade-date
+range with a type, role or title), so a page can come back short, even with
+`count: 0`, and `hasMore: true`. That means "nothing in the part searched so
+far", not "no such trades": keep paging with the cursor before saying there are
+none. (Several transaction types at once, with a company or insider and either
+kind of date range, are fine.)
 
 **3. Using the type filter on older data.** It misses filings from before about
 mid-2025, because older records lack the classification it reads. For history,
@@ -56,6 +57,12 @@ those, and say the dollar value looks wrong; do not include them in totals.
 - **Dates:** `filed` is when the filing reached the SEC, `traded` is when the
   trade happened. They differ, often by days. Filters exist for both
   (`filingDateInEst*` and `periodOfReport*`); say which one an answer is about.
+- **Late filings.** A row's `daysLate` is the days from its trade to its filing.
+  "This week" or "recent" means filed in that time; call a row filed 30 or more
+  days after its trade a late filing of an old trade, not new buying or selling.
+- **"Bought" is not always "on the open market".** A purchase (code P) is an
+  open-market or private purchase, which includes shares bought in an IPO or a
+  placement. Say "bought" unless the filing's footnotes say open market.
 - **Not every row is a purchase or a sale.** Grants, option exercises and shares
   withheld for tax are filed on the same forms and show as `action: "other"`.
   Counting them as buying is the most common way to overstate insider buying.
@@ -66,9 +73,22 @@ those, and say the dollar value looks wrong; do not include them in totals.
 ## Reading the result
 
 Each row is one filing, summarised: who, at which company, which direction, how
-much, and the filing id. Pass `detail: "full"` for a single filing when you need
-every transaction leg, footnotes and the SEC links — it is much larger, so do
-not use it for a list.
+much, and the filing id. A filing with both purchases and sales carries `buyUsd` and
+`sellUsd` as well as its net. Pass `detail: "full"` for a single filing when you
+need every transaction leg, footnotes and the SEC links — it is much larger, so
+do not use it for a list.
+
+## Rankings
+
+- **Who bought most, by role:** `insider_trading_analytics` with `top: insiders`
+  takes `officerTitles` (e.g. `CEO`, `CFO`; comma-separated for several) and
+  `ownerRoles` (`director`, `officer`, `tenPercentOwner`). For "which CEOs
+  bought" rank with `officerTitles: CEO` rather than paging through filings.
+- **Which companies:** `top: issuers` leaves out issuers with no trading ticker
+  (non-traded funds, trusts, private companies) and the result says which were
+  left out; pass `includeUntraded: true` when the question is about them too.
+- Totals and rankings already leave out flagged amounts and list them under
+  `amountsExcluded`; mention an exclusion when it changes the answer.
 
 ## Answering well
 

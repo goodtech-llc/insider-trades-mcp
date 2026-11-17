@@ -9,7 +9,8 @@ The plugin adds two tools and a skill:
 - **Search filings** by company (ticker or CIK), insider, date range, transaction
   type, role (CEO, CFO, director, 10% owner) or dollar amount.
 - **Analytics**: totals of buying and selling, a daily or monthly series, or the
-  most active companies and insiders over a date range.
+  most active companies and insiders over a date range (insiders can be
+  ranked by role, e.g. only CEOs or only directors).
 - **A skill** that teaches Claude how this data behaves: paging through results
   instead of reporting the first page as a total, which filters only work on
   recent filings, and how to spot dollar amounts that are known to be wrong.
