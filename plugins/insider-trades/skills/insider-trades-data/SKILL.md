@@ -1,15 +1,46 @@
 ---
 name: insider-trades-data
-description: How to query SEC insider-trading data correctly with the insider-trades tools — which filters exist, how to page, and the four ways a query returns a confident wrong answer. Use whenever answering questions about insider buying or selling, Form 4 filings, or what a company's executives and directors are doing with their own shares.
+description: How to query SEC insider-trading data correctly with the insider-trades tools — which filters exist, how to page, the one-call views (a company's insider roster, one insider's record, Form 144 planned sales, late filings, CSV export), and the four ways a query returns a confident wrong answer. Use whenever answering questions about insider buying or selling, Form 4 or Form 144 filings, or what a company's executives and directors are doing with their own shares.
 ---
 
 # Working with insider-trading data
 
-Two tools: `search_insider_transactions` (individual filings) and
-`insider_trading_analytics` (totals, time series, rankings). Reach for analytics
-whenever the question is "how much", "which companies" or "who bought most" —
-it aggregates server-side, where paging through filings would be slow and easy
-to get wrong.
+Two tools: `search_insider_transactions` (individual filings, plus the views
+below) and `insider_trading_analytics` (totals, time series, rankings). Reach
+for analytics whenever the question is "how much", "which companies" or "who
+bought most" — it aggregates server-side, where paging through filings would be
+slow and easy to get wrong. One analytics call covers at most 365 days; for a
+longer period, call once per year and add the results.
+
+## One call instead of many
+
+These read every filing in their range rather than a page, so prefer them to
+paging and adding up:
+
+- **Who a company's insiders are, and how many shares each holds:**
+  `search_insider_transactions` with `view: roster` and the company. Not one
+  search per insider.
+- **One insider's whole record** ("their first buy since", "have they ever
+  sold"): `view: history` with `reportingOwnerCik` (and a company to narrow
+  it). It says the first date the data covers and which of their filings at
+  SEC are not read here: mention both.
+- **Form 144 planned sales:** `view: planned_sales` lists notices of proposed
+  sales (insider, shares, market value, planned sale date). A notice is a plan,
+  not a trade. Asked how many notices, give the notices and the amendments
+  (Form 144/A) apart.
+- **Late filings:** `minDaysLate` (3 for every late Form 4, 30 for trades a
+  month or more old), across the market with a filing-date range, or for one
+  company or insider.
+- **Buys that raised a holding by a percent:** `minStakeChangePct` (e.g. 25),
+  largest first, including buys into no prior holding (`newPosition`). Filing
+  dates up to 92 days.
+- **Companies where several insiders bought:** `insider_trading_analytics` with
+  `minBuyers` (e.g. 3), most buyers first, with each buyer's name, role, amount
+  and date. Filing dates up to 92 days.
+- **An export:** `format: csv` writes every matching row to a file and returns
+  a download link (valid for an hour). Give the user the link, not the rows. It
+  needs one `transactionTypes` value (purchase, sale or grant), a company or an
+  insider; filing dates up to 366 days.
 
 ## Get the entity right first
 
@@ -78,6 +109,22 @@ much, and the filing id. A filing with both purchases and sales carries `buyUsd`
 need every transaction leg, footnotes and the SEC links — it is much larger, so
 do not use it for a list.
 
+- **`formType`** is the form as filed: `4/A` is an amended Form 4. Say so when
+  an amendment is the source.
+- **`sharesOwnedAfter`** and **`stakeChangePct`** describe the holding the trades
+  were made in (that share class, held directly or through trusts or funds),
+  not every share the insider owns. `newPosition` means a buy into no prior
+  holding.
+- **`planAdoptionDate`** is when the 10b5-1 plan behind a scheduled trade was
+  adopted or last changed: a plan adopted shortly before a large sale is worth
+  mentioning.
+- **`offeringKind`** marks shares bought from the company in an offering (an IPO,
+  placement or subscription; `offeringUsd` of the amount). That is a deal's
+  allocation, not a market buy: keep it out of "biggest buys". Rankings by
+  purchases already take those amounts off and list them under
+  `offeringsExcluded`.
+- **`secUrl`** is the filing on sec.gov: cite it as the source.
+
 ## Rankings
 
 - **Who bought most, by role:** `insider_trading_analytics` with `top: insiders`
@@ -88,11 +135,13 @@ do not use it for a list.
   (non-traded funds, trusts, private companies) and the result says which were
   left out; pass `includeUntraded: true` when the question is about them too.
 - Totals and rankings already leave out flagged amounts and list them under
-  `amountsExcluded`; mention an exclusion when it changes the answer.
+  `amountsExcluded`, and offering purchases under `offeringsExcluded`; mention
+  an exclusion when it changes the answer.
 
 ## Answering well
 
 - Say what the window was and whether more matched than you read.
+- Link the filings you relied on (`secUrl`).
 - Prefer share counts when a dollar amount is flagged.
 - Distinguish open-market buying from grants and exercises.
 - This is filing data, not investment advice. Describing what insiders did is
