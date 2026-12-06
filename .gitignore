@@ -2,3 +2,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 .env
+
+# OS files (the plugin directory refuses a plugin that contains one)
+.DS_Store
+Thumbs.db
+desktop.ini
